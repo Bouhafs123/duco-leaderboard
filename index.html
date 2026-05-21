@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DUCO Competition — Leaderboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green:      #6ab04c;
+      --green-dark: #4e8a35;
+      --green-pale: #f0f7ec;
+      --charcoal:   #1c1c1c;
+      --mid:        #4a4a4a;
+      --light:      #f5f5f3;
+      --border:     #e2e2de;
+      --white:      #ffffff;
+      --gold:       #c8a84b;
+      --silver:     #8a9199;
+      --bronze:     #a0693a;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Barlow', sans-serif;
+      background: var(--white);
+      color: var(--charcoal);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── TOP BAR ──────────────────────────────────────────────────────── */
+    .topbar {
+      background: var(--charcoal);
+      padding: 0 2rem;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 1.5rem;
+    }
+    .topbar-item {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.55);
+    }
+    .topbar-item.highlight { color: var(--green); }
+
+    /* ── HEADER ───────────────────────────────────────────────────────── */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 0 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+
+    /* SVG logo inline — DUCO wordmark */
+    .duco-logo {
+      height: 36px;
+      width: auto;
+    }
+
+    .site-label {
+      margin-left: 1.4rem;
+      padding-left: 1.4rem;
+      border-left: 1px solid var(--border);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--mid);
+    }
+
+    .last-updated-wrap {
+      text-align: right;
+      font-size: 0.78rem;
+      color: var(--mid);
+      line-height: 1.5;
+    }
+    .last-updated-wrap .label {
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      font-size: 0.68rem;
+      color: #aaa;
+      font-weight: 500;
+    }
+    .last-updated-wrap .time {
+      font-weight: 600;
+      color: var(--charcoal);
+      font-size: 0.88rem;
+    }
+
+    /* ── HERO BAND ────────────────────────────────────────────────────── */
+    .hero {
+      background: var(--light);
+      border-bottom: 3px solid var(--green);
+      padding: 2.8rem 2.5rem 2.4rem;
+      display: flex;
+      align-items: flex-end;
+      gap: 1rem;
+    }
+
+    .hero-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 3rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      line-height: 1;
+      color: var(--charcoal);
+    }
+
+    .hero-title span {
+      color: var(--green);
+    }
+
+    .hero-sub {
+      font-size: 0.85rem;
+      color: var(--mid);
+      font-weight: 400;
+      margin-bottom: 0.2rem;
+      letter-spacing: 0.02em;
+    }
+
+    /* ── MAIN CONTENT ─────────────────────────────────────────────────── */
+    main {
+      flex: 1;
+      max-width: 760px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 5rem;
+    }
+
+    /* ── STATUS / LOADING ─────────────────────────────────────────────── */
+    #loading, #error {
+      text-align: center;
+      padding: 4rem 0;
+      font-size: 0.9rem;
+      color: var(--mid);
+      letter-spacing: 0.04em;
+    }
+    #loading::before {
+      content: '';
+      display: block;
+      width: 32px;
+      height: 32px;
+      border: 2.5px solid var(--border);
+      border-top-color: var(--green);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      margin: 0 auto 1.2rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #error { color: #c0392b; }
+
+    /* ── TABLE ────────────────────────────────────────────────────────── */
+    #lb-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    /* Column widths */
+    .col-rank  { width: 64px; }
+    .col-name  { }
+    .col-pts   { width: 130px; }
+
+    thead tr {
+      border-bottom: 2px solid var(--green);
+    }
+
+    thead th {
+      padding: 0 1.2rem 0.9rem;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--mid);
+      text-align: left;
+    }
+    thead th.col-pts { text-align: right; }
+    thead th.col-rank { text-align: center; }
+
+    /* Data rows */
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.12s ease;
+      animation: fadeRow 0.4s ease both;
+    }
+    tbody tr:hover { background: var(--green-pale); }
+
+    @keyframes fadeRow {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    td {
+      padding: 1rem 1.2rem;
+      font-size: 1rem;
+      color: var(--charcoal);
+    }
+
+    /* Rank cell */
+    td.col-rank {
+      text-align: center;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--mid);
+    }
+
+    /* Name cell */
+    td.col-name {
+      font-weight: 500;
+    }
+
+    /* Points cell */
+    td.col-pts {
+      text-align: right;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--charcoal);
+    }
+
+    /* Top 3 medal rows */
+    tbody tr.rank-1 td.col-rank { color: var(--gold); font-size: 1.3rem; }
+    tbody tr.rank-2 td.col-rank { color: var(--silver); font-size: 1.3rem; }
+    tbody tr.rank-3 td.col-rank { color: var(--bronze); font-size: 1.3rem; }
+
+    tbody tr.rank-1 { background: #fdf9ee; }
+    tbody tr.rank-1:hover { background: #f7f0d4; }
+    tbody tr.rank-2 { background: #f8f8f8; }
+    tbody tr.rank-3 { background: #fdf5ef; }
+
+    tbody tr.rank-1 td.col-pts { color: var(--gold); }
+    tbody tr.rank-2 td.col-pts { color: var(--silver); }
+    tbody tr.rank-3 td.col-pts { color: var(--bronze); }
+
+    /* Rank 1 left accent */
+    tbody tr.rank-1 { border-left: 3px solid var(--gold); }
+    tbody tr.rank-2 { border-left: 3px solid var(--silver); }
+    tbody tr.rank-3 { border-left: 3px solid var(--bronze); }
+
+    /* Staggered animation delays */
+    tbody tr:nth-child(1)  { animation-delay: 0.05s; }
+    tbody tr:nth-child(2)  { animation-delay: 0.10s; }
+    tbody tr:nth-child(3)  { animation-delay: 0.15s; }
+    tbody tr:nth-child(4)  { animation-delay: 0.20s; }
+    tbody tr:nth-child(5)  { animation-delay: 0.25s; }
+    tbody tr:nth-child(n+6){ animation-delay: 0.30s; }
+
+    /* ── FOOTER ───────────────────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.4rem 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-brand {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #bbb;
+    }
+
+    .footer-copy {
+      font-size: 0.72rem;
+      color: #bbb;
+    }
+
+    /* ── RESPONSIVE ───────────────────────────────────────────────────── */
+    @media (max-width: 600px) {
+      header { padding: 0 1.2rem; height: 60px; }
+      .hero  { padding: 2rem 1.2rem; }
+      .hero-title { font-size: 2.2rem; }
+      main   { padding: 2rem 0.8rem 4rem; }
+      footer { padding: 1.2rem; flex-direction: column; gap: 0.4rem; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <span class="topbar-item">Home of Oxygen</span>
+    <span class="topbar-item highlight">DUCO Competition 2025</span>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo-area">
+      <!-- DUCO logo as inline SVG wordmark -->
+      <svg class="duco-logo" viewBox="0 0 120 40" xmlns="http://www.w3.org/2000/svg" aria-label="DUCO">
+        <text x="0" y="32" font-family="'Barlow Condensed', sans-serif" font-weight="700"
+              font-size="36" letter-spacing="2" fill="#1c1c1c">DUCO</text>
+        <rect x="0" y="36" width="100" height="3" fill="#6ab04c"/>
+      </svg>
+      <span class="site-label">Competition</span>
+    </div>
+    <div class="last-updated-wrap">
+      <div class="label">Last updated</div>
+      <div class="time" id="update-time">—</div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div>
+      <div class="hero-sub">Employee challenge · 2025</div>
+      <div class="hero-title">Live <span>Leaderboard</span></div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <main>
+    <p id="loading">Loading leaderboard…</p>
+    <p id="error" style="display:none;">Could not load leaderboard data. Please try again later.</p>
+
+    <table id="lb-table" style="display:none;">
+      <colgroup>
+        <col class="col-rank">
+        <col class="col-name">
+        <col class="col-pts">
+      </colgroup>
+      <thead>
+        <tr>
+          <th class="col-rank">#</th>
+          <th class="col-name">Participant</th>
+          <th class="col-pts">Points</th>
+        </tr>
+      </thead>
+      <tbody id="lb-body"></tbody>
+    </table>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <span class="footer-brand">DUCO Ventilation &amp; Sun Control</span>
+    <span class="footer-copy">Updates every hour · Powered by Strava</span>
+  </footer>
+
+  <script>
+    const MEDALS = ["🥇", "🥈", "🥉"];
+
+    const PREVIEW_DATA = {
+      "updated": "21/05/2026 09:05",
+      "leaderboard": [
+        { "rank": 1,  "name": "Thomas Declercq",   "points": 487.5 },
+        { "rank": 2,  "name": "Sara Vandenbroeck", "points": 431.0 },
+        { "rank": 3,  "name": "Pieter Desmet",     "points": 398.5 },
+        { "rank": 4,  "name": "Lien Vermeersch",   "points": 344.0 },
+        { "rank": 5,  "name": "Kevin De Smedt",    "points": 312.5 },
+        { "rank": 6,  "name": "Nathalie Bogaert",  "points": 289.0 },
+        { "rank": 7,  "name": "Wouter Claeys",     "points": 261.5 },
+        { "rank": 8,  "name": "Elien Maes",        "points": 238.0 },
+        { "rank": 9,  "name": "Jonas Verstraete",  "points": 204.5 },
+        { "rank": 10, "name": "Annelies Dubois",   "points": 187.0 },
+        { "rank": 11, "name": "Bram Leclercq",     "points": 165.5 },
+        { "rank": 12, "name": "Julie Willems",     "points": 143.0 },
+        { "rank": 13, "name": "Stijn Peeters",     "points": 121.5 },
+        { "rank": 14, "name": "Ines Van Acker",    "points": 98.0  },
+        { "rank": 15, "name": "Ruben Goossens",    "points": 74.5  }
+      ]
+    };
+
+    async function loadLeaderboard() {
+      let data;
+      try {
+        const res = await fetch("leaderboard.json?t=" + Date.now());
+        if (!res.ok) throw new Error("use preview");
+        data = await res.json();
+      } catch {
+        data = PREVIEW_DATA;
+      }
+      try {
+
+        const timeEl = document.getElementById("update-time");
+        timeEl.textContent = data.updated || "—";
+
+        document.getElementById("loading").style.display = "none";
+
+        const tbody = document.getElementById("lb-body");
+        tbody.innerHTML = "";
+
+        data.leaderboard.forEach(entry => {
+          const tr   = document.createElement("tr");
+          const rank = entry.rank;
+          if (rank <= 3) tr.classList.add("rank-" + rank);
+
+          const rankDisplay = rank <= 3 ? MEDALS[rank - 1] : rank;
+          const pts = entry.points.toLocaleString("nl-BE", {
+            minimumFractionDigits: 1,
+            maximumFractionDigits: 1
+          });
+
+          tr.innerHTML = `
+            <td class="col-rank">${rankDisplay}</td>
+            <td class="col-name">${entry.name}</td>
+            <td class="col-pts">${pts}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        document.getElementById("lb-table").style.display = "table";
+
+      } catch (err) {
+        document.getElementById("loading").style.display = "none";
+        document.getElementById("error").style.display   = "block";
+        console.error(err);
+      }
+    }
+
+    loadLeaderboard();
+  </script>
+
+</body>
+</html>
